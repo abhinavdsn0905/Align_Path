@@ -1,0 +1,100 @@
+{% extends 'webapp/base.html' %}
+{% block title %}New assessment · AlignPath{% endblock %}
+{% block content %}
+<section class="page-heading container narrow">
+  <p class="eyebrow">Step-by-step analysis</p>
+  <h1>Build your skill alignment report</h1>
+  <p class="lead">Upload your resume and provide a job description for any role. We compare both texts deterministically and keep every excerpt traceable.</p>
+</section>
+
+<section class="container narrow form-shell">
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+
+    <div class="form-step">
+      <div class="step-header">
+        <span class="step-num">1</span>
+        <div>
+          <h2>Target role &amp; candidate resume</h2>
+          <p>Supports text-based PDF and DOCX resumes.</p>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="{{ form.job_title.id_for_label }}">{{ form.job_title.label }}</label>
+        {{ form.job_title }}
+        <p class="help-text">{{ form.job_title.help_text }}</p>
+        {% for error in form.job_title.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="field-group">
+        <label for="{{ form.resume_file.id_for_label }}">{{ form.resume_file.label }} <span class="required-label">Required</span></label>
+        <div class="file-input-wrap">
+          {{ form.resume_file }}
+          <span class="file-chosen" data-file-badge="{{ form.resume_file.id_for_label }}" hidden></span>
+        </div>
+        <p class="help-text">Maximum {{ max_upload_mib }} MiB. Text-based documents work best; scanned image PDFs are not OCR processed.</p>
+        {% for error in form.resume_file.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+    </div>
+
+    <fieldset class="job-source-group form-step">
+      <div class="step-header">
+        <span class="step-num">2</span>
+        <div>
+          <legend>Job description <span class="required-label">Choose one source</span></legend>
+          <p>Paste the posting text directly or upload it as a document.</p>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="label-row">
+          <label for="{{ form.job_description_text.id_for_label }}">Paste the job description</label>
+          <span class="char-counter" data-char-counter hidden>0 / {{ job_description_limit }}</span>
+        </div>
+        {{ form.job_description_text }}
+        <p class="help-text">Up to {{ job_description_limit }} characters.</p>
+        {% for error in form.job_description_text.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="or-divider"><span>or</span></div>
+
+      <div class="field-group">
+        <label for="{{ form.job_description_file.id_for_label }}">{{ form.job_description_file.label }}</label>
+        <div class="file-input-wrap">
+          {{ form.job_description_file }}
+          <span class="file-chosen" data-file-badge="{{ form.job_description_file.id_for_label }}" hidden></span>
+        </div>
+        <p class="help-text">PDF or DOCX, maximum {{ max_upload_mib }} MiB.</p>
+        {% for error in form.job_description_file.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="privacy-grid">
+      <div class="privacy-note">
+        <strong>Temporary processing</strong>
+        <p>Uploaded files are read in memory and never saved. A bounded assessment summary stays in your session for 15 minutes.</p>
+      </div>
+      <div class="external-ai-note">
+        <strong>AI insights privacy</strong>
+        <p>If Gemini is configured, only recognized skill categories and evidence-section labels are sent for guidance — never raw text or excerpts.</p>
+      </div>
+    </div>
+
+    {% if llm_extraction_enabled %}
+    <fieldset class="external-consent">
+      <legend>Experimental LLM extraction (shadow mode)</legend>
+      <p>Only if you opt in, redacted resume and job-description text will be sent to Google Gemini to compare its extraction with the official deterministic assessment. The LLM result will not change your score or official skill categories. Contact details such as labeled name/contact lines, email addresses, phone numbers and URLs are removed when recognized. Redaction may not catch every personal detail.</p>
+      <div class="consent-checkbox">
+        {{ form.llm_extraction_consent }}
+        <label for="{{ form.llm_extraction_consent.id_for_label }}">I consent to sending the redacted document text to Google Gemini for this experimental comparison.</label>
+      </div>
+    </fieldset>
+    {% endif %}
+
+    <button class="button button-primary submit-button" type="submit">Analyze skill alignment <span aria-hidden="true">→</span></button>
+    <p class="submit-status" data-submit-status role="status" aria-live="polite" hidden></p>
+  </form>
+</section>
+{% endblock %}

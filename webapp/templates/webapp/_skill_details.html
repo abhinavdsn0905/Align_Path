@@ -1,0 +1,37 @@
+<li class="skill-card skill-card-{{ tone|default:'neutral' }}">
+  <details class="skill-disclosure">
+    <summary>
+      <div class="skill-summary-main">
+        <span class="skill-name">{{ item.canonical_name }}</span>
+        {% if item.resume_mentions %}
+          <span class="skill-source-hint">{{ item.resume_mentions|length }} resume mention{{ item.resume_mentions|length|pluralize }} · {{ item.resume_mentions.0.section|default:'Resume' }}</span>
+          {% if item.resume_mentions.0.context %}
+            <span class="skill-excerpt-preview">&ldquo;{{ item.resume_mentions.0.context|truncatechars:140 }}&rdquo;</span>
+          {% endif %}
+        {% elif item.job_mentions %}
+          <span class="skill-source-hint">{{ item.job_mentions|length }} job mention{{ item.job_mentions|length|pluralize }}{% if item.job_mentions.0.section_heading %} · {{ item.job_mentions.0.section_heading }}{% endif %}</span>
+          {% if item.job_mentions.0.context %}
+            <span class="skill-excerpt-preview">&ldquo;{{ item.job_mentions.0.context|truncatechars:140 }}&rdquo;</span>
+          {% endif %}
+        {% endif %}
+      </div>
+      <span class="state-label state-label-{{ tone|default:'neutral' }}">{% if item.resume_mentions %}Matched · {{ item.resume_mentions.0.section|default:'Resume' }}{% else %}{{ state }}{% endif %}</span>
+    </summary>
+    <div class="skill-evidence">
+      {% if item.job_mentions %}
+        <div class="evidence-group">
+          <h4>Job description excerpt</h4>
+          {% for mention in item.job_mentions %}{% include 'webapp/_mention.html' with mention=mention %}{% endfor %}
+        </div>
+      {% endif %}
+      <div class="evidence-group">
+        <h4>Resume evidence summary</h4>
+        {% if item.resume_mentions %}
+          {% for mention in item.resume_mentions %}{% include 'webapp/_mention.html' with mention=mention %}{% endfor %}
+        {% else %}
+          <p class="muted">Not detected in resume text.</p>
+        {% endif %}
+      </div>
+    </div>
+  </details>
+</li>

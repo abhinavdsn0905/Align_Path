@@ -1,0 +1,2 @@
+{% extends 'webapp/base.html' %}{% block title %}Assessment unavailable · AlignPath{% endblock %}
+{% block content %}<section class="container narrow expired-state"><span class="expired-icon" aria-hidden="true">⌛</span><p class="eyebrow">Assessment unavailable</p><h1>This result is no longer available.</h1><p class="lead">It may have expired after 15 minutes, or this browser session may not contain a completed assessment.</p><a class="button button-primary" href="{% url 'webapp:new_assessment' %}">Create a new assessment</a></section>{% endblock %}

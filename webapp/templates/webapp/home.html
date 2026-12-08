@@ -1,0 +1,85 @@
+{% extends 'webapp/base.html' %}
+{% block title %}Understand your job alignment · AlignPath{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Evidence-first skill gap analysis</p>
+      <h1>See exactly where your resume aligns — and what to build next.</h1>
+      <p class="lead">Compare your PDF or DOCX resume against any target job description. Get transparent required-skill coverage, section-backed resume evidence, non-skill criteria, and a focused 30/60-day roadmap.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="{% url 'webapp:new_assessment' %}">Start free assessment <span aria-hidden="true">→</span></a>
+        <a class="button button-ghost" href="#how-it-works">How scoring works</a>
+      </div>
+      <div class="hero-meta">
+        <span>No account needed</span>
+        <span>PDF &amp; DOCX supported</span>
+        <span>Works for any job role</span>
+      </div>
+    </div>
+
+    <div class="hero-card" aria-label="Example assessment summary">
+      <div class="mini-card-top">
+        <span class="status-dot"></span>
+        <span>Sample alignment report</span>
+        <span class="mini-tag">Python Developer</span>
+      </div>
+      <div class="mini-score-row">
+        <div class="mini-ring" style="--pct: 75"><span>75%</span></div>
+        <div>
+          <strong class="mini-score-title">3 of 4 required skills detected</strong>
+          <p class="mini-score-sub">Unweighted overlap across distinct required canonical skills.</p>
+        </div>
+      </div>
+      <div class="demo-rows">
+        <div class="demo-line">
+          <div><strong>Python</strong><small>Projects · Experience context</small></div>
+          <span class="pill pill-match">Matched</span>
+        </div>
+        <div class="demo-line">
+          <div><strong>Django</strong><small>Skills · Listed only</small></div>
+          <span class="pill pill-listed">Listed</span>
+        </div>
+        <div class="demo-line">
+          <div><strong>PostgreSQL</strong><small>Required · Not detected</small></div>
+          <span class="pill pill-gap">Gap</span>
+        </div>
+        <div class="demo-line">
+          <div><strong>GraphQL</strong><small>Excluded from coverage</small></div>
+          <span class="pill pill-review">Review</span>
+        </div>
+      </div>
+      <p class="mini-foot">Text overlap and section evidence only — never a hiring prediction or competence proof.</p>
+    </div>
+  </div>
+</section>
+
+<section id="how-it-works" class="container value-section">
+  <div class="section-intro">
+    <p class="eyebrow">Transparent methodology</p>
+    <h2>Clear rules instead of black-box scores.</h2>
+  </div>
+  <div class="value-grid">
+    <article class="value-card">
+      <span class="icon-box">01</span>
+      <h3>Separates Required vs. Preferred</h3>
+      <p>Only identifiable Required job skills enter the coverage denominator. Preferred, contextual, and non-skill criteria are shown separately.</p>
+    </article>
+    <article class="value-card">
+      <span class="icon-box">02</span>
+      <h3>Keeps Resume Evidence Visible</h3>
+      <p>Distinguishes skills merely listed in a Skills block from skills backed by Projects, Training, or Professional Experience excerpts.</p>
+    </article>
+    <article class="value-card">
+      <span class="icon-box">03</span>
+      <h3>Actionable 30 &amp; 60-Day Plans</h3>
+      <p>Turns missing skills and listed-only evidence into concrete, realistic learning milestones anchored strictly to your detected gaps.</p>
+    </article>
+  </div>
+</section>
+
+<section class="container privacy-strip">
+  <div class="privacy-strip-badge">Private by design</div>
+  <p>Uploaded resumes and job descriptions are parsed in memory and never saved to disk. Only a bounded summary is held in your session for 15 minutes.</p>
+</section>
+{% endblock %}

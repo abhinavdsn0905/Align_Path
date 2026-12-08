@@ -1,0 +1,5 @@
+<div class="mention">
+  {% if mention.surface_text %}<strong>{{ mention.surface_text }}</strong>{% endif %}
+  <span class="mention-meta">{{ mention.section|default:'Other / Unclassified' }}{% if mention.evidence_type and mention.evidence_type != mention.section %} · {{ mention.evidence_type }}{% endif %}{% if mention.section_heading and mention.section_heading|lower != mention.section|lower %} · source heading: {{ mention.section_heading }}{% endif %}{% if mention.review_reason == 'broad_technical_requirement' %} · Broad technical requirement (excluded from official coverage){% elif mention.review_reason == 'ambiguous_alias' %} · Ambiguous abbreviation (needs domain context){% elif mention.review_reason == 'non_skill_criterion' %} · Non-skill criterion candidate{% endif %}</span>
+  {% if mention.context %}<blockquote>{{ mention.context }}</blockquote>{% else %}<p class="muted">No surrounding excerpt was available for this detected mention.</p>{% endif %}
+</div>

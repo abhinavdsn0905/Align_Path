@@ -1,0 +1,54 @@
+[
+  {
+    "scenario": "python_full_stack_developer",
+    "cv_text": "SKILLS\nPython, HTML, CSS, JavaScript, SQL, MySQL, C, C++\nTRAINING\nMERN Stack Development\nReact, Node.js, MongoDB\nCERTIFICATES\nAWS Cloud Practitioner\nPROJECTS\nBuilt a Django REST API application using PostgreSQL and Git.\nApplied ML classification models with scikit-learn and solved DSA problems on LeetCode.\n",
+    "jd_text": "Required Qualifications\nSolid proficiency in Python, Django, SQL, and REST API.\nHands-on experience with HTML and CSS.\nStrong problem-solving skills and attention to detail.\nBachelor's degree in Computer Science.\nPreferred Skills\nDocker is nice to have.\nResponsibilities\nCollaborate using Git.\n",
+    "gold_cv_skills": [
+      "python", "html", "css", "javascript", "sql", "mysql", "c-language", "cpp",
+      "react", "nodejs", "mongodb", "aws", "django", "rest-api", "postgresql",
+      "git", "machine-learning", "scikit-learn", "data-structures-algorithms"
+    ],
+    "gold_jd_skills": [
+      "python", "django", "sql", "rest-api", "html", "css",
+      "problem-solving", "attention-to-detail", "docker", "git"
+    ],
+    "gold_jd_classes": {
+      "python": "Required",
+      "django": "Required",
+      "sql": "Required",
+      "rest-api": "Required",
+      "html": "Required",
+      "css": "Required",
+      "problem-solving": "Required",
+      "attention-to-detail": "Required",
+      "docker": "Preferred",
+      "git": "Contextual/Uncertain"
+    },
+    "gold_cv_sections": {
+      "python": "Skills",
+      "react": "Training",
+      "aws": "Certifications",
+      "django": "Projects"
+    }
+  },
+  {
+    "scenario": "ml_engineer",
+    "cv_text": "Technical Skills\nPython, SQL, Pandas, NumPy, PyTorch, scikit-learn\nExperience\n2022 - 2024: Built supervised ML pipelines in Python and deployed on Linux.\n",
+    "jd_text": "Requirements\nStrong knowledge of Python, Machine Learning, Statistics, and Probability.\nGood understanding of Linear Algebra and PyTorch.\nPreferred\nBasic exposure to Docker is preferred.\n",
+    "gold_cv_skills": ["python", "sql", "pandas", "numpy", "pytorch", "scikit-learn", "machine-learning", "linux"],
+    "gold_jd_skills": ["python", "machine-learning", "statistics", "probability", "linear-algebra", "pytorch", "docker"],
+    "gold_jd_classes": {
+      "python": "Required",
+      "machine-learning": "Required",
+      "statistics": "Required",
+      "probability": "Required",
+      "linear-algebra": "Required",
+      "pytorch": "Required",
+      "docker": "Preferred"
+    },
+    "gold_cv_sections": {
+      "pandas": "Skills",
+      "machine-learning": "Professional Experience"
+    }
+  }
+]

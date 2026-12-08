@@ -1,0 +1,34 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Transparent, evidence-backed resume and job description skill gap analysis.">
+  <title>{% block title %}AlignPath · Job Readiness &amp; Skill Gap Assistant{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'webapp/css/style.css' %}">
+  <script defer src="{% static 'webapp/js/form.js' %}"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a class="brand" href="{% url 'webapp:home' %}">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span class="brand-text">Align<span class="brand-light">Path</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="{% url 'webapp:home' %}">Overview</a>
+        <a class="nav-cta" href="{% url 'webapp:new_assessment' %}">New assessment</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">{% block content %}{% endblock %}</main>
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span>AlignPath · Explainable text-based skill alignment for learning and career preparation.</span>
+      <span>Guest session · No permanent file storage.</span>
+    </div>
+  </footer>
+</body>
+</html>

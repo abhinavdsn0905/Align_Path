@@ -1,0 +1,438 @@
+{% extends 'webapp/base.html' %}
+{% block title %}Assessment results · AlignPath{% endblock %}
+{% block content %}
+<section class="results-hero">
+  <div class="container">
+    <div class="results-hero-top">
+      <a class="back-link" href="{% url 'webapp:new_assessment' %}">← Start another assessment</a>
+      <div class="hero-toolbar no-print">
+        <button class="button button-secondary" type="button" data-toggle-all-evidence="expand">Expand all evidence</button>
+        <button class="button button-secondary" type="button" data-print-report>Print / Save PDF</button>
+      </div>
+    </div>
+    <p class="eyebrow">Assessment Overview</p>
+    <h1>{% if result.job_title %}{{ result.job_title }}{% else %}Skill alignment overview{% endif %}</h1>
+    {% if result.job_title %}<p class="target-label">Target job title · for display only</p>{% endif %}
+    <p class="lead">Separate, transparent comparison of technical skills, soft skills, and non-skill job requirements detected in your resume and job description.</p>
+  </div>
+</section>
+
+<!-- Section 1: Assessment Overview -->
+<section id="sec-overview" class="container overview-panel" aria-label="Assessment Overview">
+  <div class="dual-coverage-grid">
+    <!-- Technical Skill Coverage Card -->
+    <article class="coverage-hero-card">
+      <div class="coverage-ring-wrap">
+        {% if result.coverage.status == 'calculated' %}
+          <div class="coverage-ring" style="--pct: {{ result.coverage.percentage|floatformat:1 }}">
+            <div class="coverage-ring-inner">
+              <div class="coverage-number">{{ result.coverage.percentage|floatformat:1 }}<span>%</span></div>
+              <small>Coverage</small>
+            </div>
+          </div>
+        {% else %}
+          <div class="coverage-ring coverage-ring-na" style="--pct: 0">
+            <div class="coverage-ring-inner">
+              <div class="coverage-na-mark">—</div>
+              <small>Coverage</small>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+      <div class="coverage-hero-body">
+        <p class="eyebrow">Technical skill coverage</p>
+        {% if result.coverage.status == 'calculated' %}
+          <h2>{{ result.coverage.matched_count }} of {{ result.coverage.required_count }} distinct required skills detected</h2>
+          <div class="progress-track" role="progressbar" aria-label="Technical skill coverage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ result.coverage.percentage|floatformat:0 }}">
+            <span style="width: {{ result.coverage.percentage }}%"></span>
+          </div>
+          <p class="formula-note">{{ result.coverage.matched_count }} matched ÷ {{ result.coverage.required_count }} recognized required technical skills × 100.</p>
+        {% else %}
+          <h2 class="coverage-unavailable">Cannot calculate</h2>
+          <p class="summary-detail">{{ result.coverage.unavailable_reason }}</p>
+        {% endif %}
+        <div class="mini-count-row">
+          <span class="mini-pill pill-match">{{ result.required.matched|length }} matched</span>
+          <span class="mini-pill pill-gap">{{ result.required.missing|length }} missing</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- Soft Skill Coverage Card -->
+    <article class="coverage-hero-card">
+      <div class="coverage-ring-wrap">
+        {% if result.soft_coverage and result.soft_coverage.status == 'calculated' %}
+          <div class="coverage-ring coverage-ring-soft" style="--pct: {{ result.soft_coverage.percentage|floatformat:1 }}">
+            <div class="coverage-ring-inner">
+              <div class="coverage-number">{{ result.soft_coverage.percentage|floatformat:1 }}<span>%</span></div>
+              <small>Soft</small>
+            </div>
+          </div>
+        {% else %}
+          <div class="coverage-ring coverage-ring-na" style="--pct: 0">
+            <div class="coverage-ring-inner">
+              <div class="coverage-na-mark">—</div>
+              <small>Soft</small>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+      <div class="coverage-hero-body">
+        <p class="eyebrow">Soft skill coverage</p>
+        {% if result.soft_coverage and result.soft_coverage.status == 'calculated' %}
+          <h2>{{ result.soft_coverage.matched_count }} of {{ result.soft_coverage.required_count }} required soft skills detected</h2>
+          <div class="progress-track progress-track-soft" role="progressbar" aria-label="Soft skill coverage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ result.soft_coverage.percentage|floatformat:0 }}">
+            <span style="width: {{ result.soft_coverage.percentage }}%"></span>
+          </div>
+          <p class="formula-note">{{ result.soft_coverage.matched_count }} matched ÷ {{ result.soft_coverage.required_count }} recognized required soft skills × 100.</p>
+        {% else %}
+          <h2 class="coverage-unavailable">Unavailable</h2>
+          <p class="summary-detail">{% if result.soft_coverage and result.soft_coverage.unavailable_reason %}{{ result.soft_coverage.unavailable_reason }}{% else %}No required soft skills were specified in the job description.{% endif %}</p>
+        {% endif %}
+        {% if result.soft %}
+        <div class="mini-count-row">
+          <span class="mini-pill pill-match">{{ result.soft.required.matched|length }} matched</span>
+          <span class="mini-pill pill-gap">{{ result.soft.required.missing|length }} missing</span>
+        </div>
+        {% endif %}
+      </div>
+    </article>
+  </div>
+
+  <p class="overview-footnote">
+    {% if result.explanations %}{{ result.explanations.0 }} {% endif %}A detected match shows text overlap only; it does not verify proficiency, personal traits, or predict hiring outcomes.
+  </p>
+</section>
+
+{% if result.review_candidates.job_mentions %}
+<p class="container coverage-completeness-note" role="note">
+  The job description contains {{ result.review_candidates.job_mentions|length }} unrecognized phrase{{ result.review_candidates.job_mentions|length|pluralize }} for review. Excluded from official scores, so coverage may be incomplete.
+</p>
+{% endif %}
+
+<nav class="container section-jumpbar no-print" aria-label="Report sections">
+  <a href="#sec-overview">Overview</a>
+  <a href="#sec-technical">Technical skills</a>
+  {% if result.soft %}<a href="#sec-soft">Soft skills</a>{% endif %}
+  {% if result.additional or result.soft.additional %}<a href="#sec-additional">Additional skills</a>{% endif %}
+  {% if result.non_skill_criteria %}<a href="#sec-criteria">Other requirements</a>{% endif %}
+  {% if result.ai_insights %}<a href="#sec-roadmap">Recommendations &amp; roadmap</a>{% endif %}
+  {% if result.review_candidates.job_mentions or result.review_candidates.resume_mentions %}<a href="#sec-review">Review phrases</a>{% endif %}
+</nav>
+
+<section class="container results-sections">
+  <!-- Section 2: Technical Skills -->
+  {% if result.required.matched or result.required.missing or result.preferred.matched or result.preferred.missing or result.contextual.overlapping or result.contextual.not_detected %}
+  <article id="sec-technical" class="result-section">
+    <div class="section-heading">
+      <div>
+        <h2>Technical Skills</h2>
+        <p>Required skills determine technical coverage. Preferred and contextual skills are shown separately.</p>
+      </div>
+      {% if result.counts %}
+        <span class="section-count">{{ result.counts.technical_required_matched }}/{{ result.counts.technical_required_total }} required matched</span>
+      {% endif %}
+    </div>
+
+    {% if result.required.matched or result.required.missing %}
+    <h3 class="group-heading">Required skills</h3>
+    <div class="split-columns">
+      <div class="split-col">
+        <h4 class="subheading subheading-good">Matched · {{ result.required.matched|length }}</h4>
+        {% if result.required.matched %}
+          <ul class="skill-list skill-list-single">
+            {% for item in result.required.matched %}{% include 'webapp/_skill_details.html' with item=item state='Detected in resume text' tone='matched' %}{% endfor %}
+          </ul>
+        {% else %}
+          <p class="empty-state">No required technical skills detected in resume text.</p>
+        {% endif %}
+      </div>
+      <div class="split-col">
+        <h4 class="subheading subheading-gap">Not detected · {{ result.required.missing|length }}</h4>
+        {% if result.required.missing %}
+          <ul class="skill-list skill-list-single">
+            {% for item in result.required.missing %}{% include 'webapp/_skill_details.html' with item=item state='Not detected in resume text' tone='missing' %}{% endfor %}
+          </ul>
+        {% else %}
+          <p class="empty-state">All identifiable required technical skills were detected.</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if result.preferred.matched or result.preferred.missing %}
+    <h3 class="group-heading">Preferred skills</h3>
+    <div class="split-columns">
+      <div class="split-col">
+        <h4 class="subheading subheading-good">Detected in resume text · {{ result.preferred.matched|length }}</h4>
+        {% if result.preferred.matched %}
+          <ul class="skill-list skill-list-single">
+            {% for item in result.preferred.matched %}{% include 'webapp/_skill_details.html' with item=item state='Detected in resume text' tone='matched' %}{% endfor %}
+          </ul>
+        {% else %}
+          <p class="empty-state">No preferred technical skills detected in resume text.</p>
+        {% endif %}
+      </div>
+      <div class="split-col">
+        <h4 class="subheading subheading-muted">Not detected in resume text · {{ result.preferred.missing|length }}</h4>
+        {% if result.preferred.missing %}
+          <ul class="skill-list skill-list-single">
+            {% for item in result.preferred.missing %}{% include 'webapp/_skill_details.html' with item=item state='Not detected in resume text' tone='preferred-gap' %}{% endfor %}
+          </ul>
+        {% else %}
+          <p class="empty-state">All preferred technical skills were detected.</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if result.contextual.overlapping or result.contextual.not_detected %}
+    <h3 class="group-heading">Contextual skills</h3>
+    <p class="group-note">Mentioned in responsibilities or overview without clear required or preferred wording.</p>
+    <ul class="skill-list">
+      {% for item in result.contextual.overlapping %}{% include 'webapp/_skill_details.html' with item=item state='Contextual match' tone='contextual' %}{% endfor %}
+      {% for item in result.contextual.not_detected %}{% include 'webapp/_skill_details.html' with item=item state='Contextual mention' tone='neutral' %}{% endfor %}
+    </ul>
+    {% endif %}
+  </article>
+  {% endif %}
+
+  <!-- Section 3: Soft Skills -->
+  {% if result.soft %}
+    {% if result.soft.required.matched or result.soft.required.missing or result.soft.preferred.matched or result.soft.preferred.missing or result.soft.contextual.overlapping or result.soft.contextual.not_detected %}
+    <article id="sec-soft" class="result-section">
+      <div class="section-heading">
+        <div>
+          <h2>Soft Skills</h2>
+          <p>Communication, collaboration, and problem-solving evidence. Matches reflect text evidence only, not verified personal traits.</p>
+        </div>
+        {% if result.counts %}
+          <span class="section-count">{{ result.counts.soft_required_matched }}/{{ result.counts.soft_required_total }} required matched</span>
+        {% endif %}
+      </div>
+
+      {% if result.soft.required.matched or result.soft.required.missing %}
+      <h3 class="group-heading">Required soft skills</h3>
+      <div class="split-columns">
+        <div class="split-col">
+          <h4 class="subheading subheading-good">Matched · {{ result.soft.required.matched|length }}</h4>
+          {% if result.soft.required.matched %}
+            <ul class="skill-list skill-list-single">
+              {% for item in result.soft.required.matched %}{% include 'webapp/_skill_details.html' with item=item state='Detected in resume text' tone='matched' %}{% endfor %}
+            </ul>
+          {% else %}
+            <p class="empty-state">No required soft skills detected in resume text.</p>
+          {% endif %}
+        </div>
+        <div class="split-col">
+          <h4 class="subheading subheading-gap">Not detected · {{ result.soft.required.missing|length }}</h4>
+          {% if result.soft.required.missing %}
+            <ul class="skill-list skill-list-single">
+              {% for item in result.soft.required.missing %}{% include 'webapp/_skill_details.html' with item=item state='Not detected in resume text' tone='missing' %}{% endfor %}
+            </ul>
+          {% else %}
+            <p class="empty-state">All required soft skills were detected.</p>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if result.soft.preferred.matched or result.soft.preferred.missing %}
+      <h3 class="group-heading">Preferred soft skills</h3>
+      <ul class="skill-list">
+        {% for item in result.soft.preferred.matched %}{% include 'webapp/_skill_details.html' with item=item state='Detected in resume text' tone='matched' %}{% endfor %}
+        {% for item in result.soft.preferred.missing %}{% include 'webapp/_skill_details.html' with item=item state='Not detected in resume text' tone='preferred-gap' %}{% endfor %}
+      </ul>
+      {% endif %}
+
+      {% if result.soft.contextual.overlapping or result.soft.contextual.not_detected %}
+      <h3 class="group-heading">Contextual soft skills</h3>
+      <ul class="skill-list">
+        {% for item in result.soft.contextual.overlapping %}{% include 'webapp/_skill_details.html' with item=item state='Contextual match' tone='contextual' %}{% endfor %}
+        {% for item in result.soft.contextual.not_detected %}{% include 'webapp/_skill_details.html' with item=item state='Contextual mention' tone='neutral' %}{% endfor %}
+      </ul>
+      {% endif %}
+    </article>
+    {% endif %}
+  {% endif %}
+
+  <!-- Section 4: Additional Resume Skills -->
+  {% if result.additional or result.soft.additional %}
+  <article id="sec-additional" class="result-section">
+    <div class="section-heading">
+      <div>
+        <h2>Additional resume skills</h2>
+        <p>Recognized skills in your resume that were not requested in this job description.</p>
+      </div>
+    </div>
+
+    {% if result.additional %}
+    <h3 class="group-heading">Additional technical skills · {{ result.additional|length }}</h3>
+    <ul class="skill-list">
+      {% for item in result.additional %}
+      <li class="skill-card skill-card-additional">
+        <details class="skill-disclosure">
+          <summary>
+            <div class="skill-summary-main">
+              <span class="skill-name">{{ item.canonical_name }}</span>
+              {% if item.resume_mentions %}
+                <span class="skill-source-hint">{{ item.resume_mentions|length }} resume mention{{ item.resume_mentions|length|pluralize }} · {{ item.resume_mentions.0.section|default:'Resume' }}</span>
+                {% if item.resume_mentions.0.context %}
+                  <span class="skill-excerpt-preview">&ldquo;{{ item.resume_mentions.0.context|truncatechars:140 }}&rdquo;</span>
+                {% endif %}
+              {% endif %}
+            </div>
+            <span class="state-label state-label-additional">{% if item.resume_mentions %}{{ item.resume_mentions.0.section }} · {% endif %}Additional</span>
+          </summary>
+          <div class="skill-evidence">
+            <h4>Resume evidence</h4>
+            {% if item.resume_mentions %}
+              {% for mention in item.resume_mentions %}{% include 'webapp/_mention.html' with mention=mention %}{% endfor %}
+            {% else %}
+              <p class="muted">No excerpt available.</p>
+            {% endif %}
+          </div>
+        </details>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if result.soft.additional %}
+    <h3 class="group-heading">Additional soft skills · {{ result.soft.additional|length }}</h3>
+    <ul class="skill-list">
+      {% for item in result.soft.additional %}
+      <li class="skill-card skill-card-additional">
+        <details class="skill-disclosure">
+          <summary>
+            <div class="skill-summary-main">
+              <span class="skill-name">{{ item.canonical_name }}</span>
+              {% if item.resume_mentions %}
+                <span class="skill-source-hint">{{ item.resume_mentions|length }} resume mention{{ item.resume_mentions|length|pluralize }} · {{ item.resume_mentions.0.section|default:'Resume' }}</span>
+                {% if item.resume_mentions.0.context %}
+                  <span class="skill-excerpt-preview">&ldquo;{{ item.resume_mentions.0.context|truncatechars:140 }}&rdquo;</span>
+                {% endif %}
+              {% endif %}
+            </div>
+            <span class="state-label state-label-additional">{% if item.resume_mentions %}{{ item.resume_mentions.0.section }} · {% endif %}Additional Soft</span>
+          </summary>
+          <div class="skill-evidence">
+            <h4>Resume evidence</h4>
+            {% if item.resume_mentions %}
+              {% for mention in item.resume_mentions %}{% include 'webapp/_mention.html' with mention=mention %}{% endfor %}
+            {% else %}
+              <p class="muted">No excerpt available.</p>
+            {% endif %}
+          </div>
+        </details>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </article>
+  {% endif %}
+
+  <!-- Section 5: Other Job Requirements -->
+  {% if result.non_skill_criteria %}
+    {% with criteria=result.non_skill_criteria %}
+      {% if criteria.education_requirements or criteria.experience_requirements or criteria.certification_requirements or criteria.eligibility_requirements %}
+      <article id="sec-criteria" class="result-section" aria-labelledby="non-skill-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="non-skill-heading">Other Job Requirements</h2>
+            <p>Education, experience, certifications, and eligibility criteria extracted separately without affecting technical or soft skill scores.</p>
+          </div>
+        </div>
+        <div class="split-columns">
+          {% if criteria.education_requirements %}
+          <div class="split-col">
+            <h3 class="subheading">Education · {{ criteria.education_requirements|length }}</h3>
+            <ul class="criteria-list">{% for item in criteria.education_requirements %}<li><span class="criteria-badge">{{ item.requirement_class }}</span> {{ item.text }}</li>{% endfor %}</ul>
+          </div>
+          {% endif %}
+          {% if criteria.experience_requirements %}
+          <div class="split-col">
+            <h3 class="subheading">Experience · {{ criteria.experience_requirements|length }}</h3>
+            <ul class="criteria-list">{% for item in criteria.experience_requirements %}<li><span class="criteria-badge">{{ item.requirement_class }}</span> {{ item.text }}</li>{% endfor %}</ul>
+          </div>
+          {% endif %}
+          {% if criteria.certification_requirements %}
+          <div class="split-col">
+            <h3 class="subheading">Certifications &amp; qualifications · {{ criteria.certification_requirements|length }}</h3>
+            <ul class="criteria-list">{% for item in criteria.certification_requirements %}<li><span class="criteria-badge">{{ item.requirement_class }}</span> {{ item.text }}</li>{% endfor %}</ul>
+          </div>
+          {% endif %}
+          {% if criteria.eligibility_requirements %}
+          <div class="split-col">
+            <h3 class="subheading">Eligibility conditions · {{ criteria.eligibility_requirements|length }}</h3>
+            <ul class="criteria-list">{% for item in criteria.eligibility_requirements %}<li><span class="criteria-badge">{{ item.requirement_class }}</span> {{ item.text }}</li>{% endfor %}</ul>
+          </div>
+          {% endif %}
+        </div>
+      </article>
+      {% endif %}
+    {% endwith %}
+  {% endif %}
+
+  <!-- Section 6: Recommendations and Learning Roadmap -->
+  {% if result.ai_insights %}
+  <section id="sec-roadmap" class="ai-insights" aria-labelledby="ai-insights-heading">
+    <div class="ai-heading">
+      <div>
+        <p class="eyebrow">Recommendations &amp; Learning Roadmap · separate from official scores</p>
+        <h2 id="ai-insights-heading">{% if result.ai_insights.status == 'generated' %}AI-generated insights{% else %}Deterministic gap-based guidance{% endif %}</h2>
+      </div>
+      <span class="ai-badge">{{ result.ai_insights.status|title }}</span>
+    </div>
+    <p class="ai-status">{{ result.ai_insights.message }}</p>
+    <div class="ai-content">
+      <article class="ai-span-full"><h3>Assessment explanation</h3><p>{{ result.ai_insights.content.assessment_explanation }}</p></article>
+      {% if result.ai_insights.content.main_gaps %}<article><h3>Main skill gaps</h3><ul>{% for item in result.ai_insights.content.main_gaps %}<li><span class="id-chip">{{ item.skill_id }}</span> {{ item.explanation }}</li>{% endfor %}</ul></article>{% endif %}
+      {% if result.ai_insights.content.recommendations %}<article><h3>Personalized recommendations</h3><ul>{% for item in result.ai_insights.content.recommendations %}<li><span class="id-chip">{% if item.skill_id in result.soft_skill_ids %}Soft · {% else %}Technical · {% endif %}{{ item.skill_id }}</span> {{ item.recommendation }}</li>{% endfor %}</ul></article>{% endif %}
+      {% if result.ai_insights.content.resume_suggestions %}<article class="ai-span-full"><h3>Resume evidence suggestions</h3><ul>{% for item in result.ai_insights.content.resume_suggestions %}<li><span class="id-chip">{{ item.skill_id }}</span> {{ item.suggestion }}</li>{% endfor %}</ul></article>{% endif %}
+      <div class="ai-roadmaps">
+        <article class="roadmap-card">
+          <h3>30-day learning roadmap (Days 1–30)</h3>
+          {% if result.ai_insights.content.roadmap_30_days %}
+            <ol class="roadmap-timeline">{% for item in result.ai_insights.content.roadmap_30_days %}<li><div class="roadmap-days">{{ item.days }}</div><div class="roadmap-activity">{{ item.activity }} <span class="roadmap-skills">(skills: {{ item.skill_ids|join:", " }})</span></div></li>{% endfor %}</ol>
+          {% else %}<p class="muted">No detected skill gaps were available to build this plan.</p>{% endif %}
+        </article>
+        <article class="roadmap-card">
+          <h3>60-day learning roadmap (Days 31–60)</h3>
+          {% if result.ai_insights.content.roadmap_60_days %}
+            <ol class="roadmap-timeline">{% for item in result.ai_insights.content.roadmap_60_days %}<li><div class="roadmap-days">{{ item.days }}</div><div class="roadmap-activity">{{ item.activity }} <span class="roadmap-skills">(skills: {{ item.skill_ids|join:", " }})</span></div></li>{% endfor %}</ol>
+          {% else %}<p class="muted">No detected skill gaps were available to build this plan.</p>{% endif %}
+        </article>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Compact Review Area -->
+  {% if result.review_candidates.job_mentions or result.review_candidates.resume_mentions %}
+  <article id="sec-review" class="result-section">
+    <details class="review-disclosure"><summary><span class="review-title">Unrecognized phrases for review</span>{% if result.counts %}<span class="state-label state-label-review">{{ result.counts.review_total }} item{{ result.counts.review_total|pluralize }}</span>{% endif %}</summary>
+      <p>Candidate phrases outside the approved vocabulary. Excluded from matching and official coverage.</p>
+      <div class="review-grid">
+        {% if result.review_candidates.job_mentions %}<div><h3 class="subheading">From the job description</h3>{% for mention in result.review_candidates.job_mentions %}<div class="review-card">{% include 'webapp/_mention.html' with mention=mention %}</div>{% endfor %}</div>{% endif %}
+        {% if result.review_candidates.resume_mentions %}<div><h3 class="subheading">From the resume</h3>{% for mention in result.review_candidates.resume_mentions %}<div class="review-card">{% include 'webapp/_mention.html' with mention=mention %}</div>{% endfor %}</div>{% endif %}
+      </div>
+    </details>
+  </article>
+  {% endif %}
+
+  {% if shadow %}
+  <section class="result-section shadow-results" aria-labelledby="shadow-heading">
+    <p class="eyebrow">Experimental · separate from official results</p>
+    <h2 id="shadow-heading">LLM extraction shadow comparison</h2>
+    <p>This report compares experimental Gemini extraction with deterministic extraction. It does not change official scores or categories.</p>
+    <p><strong>Status:</strong> {{ shadow.status|title }}{% if shadow.errors %} · {{ shadow.errors|join:", " }}{% endif %}</p>
+    {% if shadow.resume_skills %}<h3>Resume skill IDs</h3><p>Detected by both: {{ shadow.resume_skills.both|join:", "|default:"None" }}. Deterministic only: {{ shadow.resume_skills.deterministic_only|join:", "|default:"None" }}. LLM only: {{ shadow.resume_skills.llm_only|join:", "|default:"None" }}.</p>{% endif %}
+    {% if shadow.job_skills %}<h3>Job-description skill IDs</h3><p>Detected by both: {{ shadow.job_skills.both|join:", "|default:"None" }}. Deterministic only: {{ shadow.job_skills.deterministic_only|join:", "|default:"None" }}. LLM only: {{ shadow.job_skills.llm_only|join:", "|default:"None" }}.</p>{% endif %}
+    <p>Requirement classification disagreements: {{ shadow.requirement_class_disagreement_count }}. Evidence-section disagreements: {{ shadow.evidence_section_disagreement_count }}. Invalid evidence excerpts: {{ shadow.excerpt_validation_failure_count }}. Ambiguous candidates: resume {{ shadow.ambiguous_candidate_counts.resume }}, job description {{ shadow.ambiguous_candidate_counts.job_description }}.</p>
+  </section>
+  {% endif %}
+
+  <p class="data-expiry">This assessment remains in your server-side session for up to 15 minutes. Starting another assessment clears it.</p>
+</section>
+{% endblock %}
